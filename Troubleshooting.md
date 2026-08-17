@@ -1,0 +1,83 @@
+# Troubleshooting
+
+## Where the evidence is
+
+| File | What it holds |
+|---|---|
+| `Logs\<run>\HDT.log` | the human-readable master log |
+| `Logs\<run>\HDT.jsonl` | the same run as structured records — one JSON object per line |
+| `Logs\<run>\RESULT.json` | how the run ended, written **before** the machine powers off |
+| `X:\HDT\RESULT.json` | the fallback copy, on a RAM disk that is about to disappear |
+
+The share's copy is the record. `X:` is not — it is gone the moment the machine
+ends.
+
+```powershell
+Get-HDTConsoleMonitor -Path 'C:\HDTLab\Share' -StaleMinute 45
+ConvertTo-HDTReport -JsonlPath 'C:\HDTLab\Share\Logs\<run>\HDT.jsonl' -Path .\run.html
+```
+
+The console's monitoring view tails the same files and marks a run stale when
+nothing has been written for a while — which is what a machine that died mid-step
+looks like from here.
+
+## The machine boots and shows the Welcome screen
+
+It has no usable address. That screen is deliberate: a static address typed there
+is applied through WMI and the deployment retried, rather than the run failing
+with nobody able to intervene.
+
+If it should have had one, check the boot image carries the NIC driver:
+`bootImage.drivers` names a folder under `Drivers\`, and a *typed* group name
+that does not exist builds an image with **no** drivers in it — warned about at
+build time and discovered on a bench.
+
+## The machine gets no address at all on an 802.1X port
+
+That is what [Certificates](Certificates) is for. Symptom and cause look
+identical to a broken share until you know.
+
+## "the WinPE answer file ... is named in workspace.yaml and is not at ..."
+
+`Update-HDTBootImage` refuses missing files **before it mounts**, because failing
+after the mount costs a mount, a discard and the minutes both take to say
+something that was knowable beforehand. The same is true of a named certificate
+and of a `.pfx` with no stored password.
+
+## A step ran that should not have, or did not run that should have
+
+Conditions treat an unresolved variable as **false** and report the name. Read
+the log for the variable that was missing, then:
+
+```powershell
+Test-HDTTaskSequence -Workspace 'C:\HDTLab\Share' -Id 'WIN11'
+Export-HDTVariableProvenance -RunId '<run>' -WorkspaceRoot 'C:\HDTLab\Share'
+```
+
+Provenance says which source set each value, which answers "why is this machine
+called that" without guessing.
+
+## The deployed machine has the wrong time zone
+
+An unspecified `TimeZone` is derived from the locale, and the shipped answer file
+sets `en-US` — which is Pacific Standard Time. Set one:
+[The Boot Image](The-Boot-Image#the-time-zone).
+
+## The deployment finished but the machine never came back
+
+The resume leg runs in the full OS under autologon as the local Administrator,
+with a per-deployment random password held in an LSA secret and bounded by
+`AutoLogonCount`. If it did not resume, check `Logs\` for the FullOS phase and
+`Get-HDTAutoLogonState` on the machine.
+
+## F8
+
+The boot image can carry a command prompt. From it, `X:\HDT\` has the engine, the
+bootstrap document and the logs of the run in progress.
+
+## Nothing here matches
+
+Every refusal HDT emits is written to name the file and the key, and to say what
+to run instead. If you have one that does not, that is a defect worth an issue —
+a message that names the symptom instead of the cause is treated as a bug in this
+project, not as documentation.

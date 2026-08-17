@@ -1,1 +1,64 @@
-Welcome to the HDT wiki!
+# Hephaestus Deployment Toolkit
+
+A replacement for the Microsoft Deployment Toolkit, which has been in
+maintenance mode since 2019. The same operational model — deployment share, task
+sequences, driver store, application catalog — rebuilt on PowerShell instead of
+VBScript and WSH.
+
+If you have run MDT, you already know how this works. The words are the same on
+purpose: a **deployment share** holds everything, a **task sequence** is an
+ordered list of steps, **rules** decide what a machine gets, and a **boot image**
+is what the machine PXE boots into.
+
+## Start here
+
+* **[Getting Started](Getting-Started)** — an empty folder to a deployed machine,
+  in nine steps.
+* **[The Console](The-Console)** — the window, and what each part of it edits.
+* **[Task Sequences](Task-Sequences)** — templates, step types, conditions.
+* **[Rules](Rules)** — `rules.yaml`, the variables, and who wins.
+* **[The Boot Image](The-Boot-Image)** — components, drivers, the answer file,
+  the time zone.
+* **[Certificates](Certificates)** — an internal CA and 802.1X, in WinPE and in
+  the deployed OS.
+* **[Troubleshooting](Troubleshooting)** — where the logs are and what the
+  refusals mean.
+
+## What it needs
+
+| | |
+|---|---|
+| Windows PowerShell | **5.1** — the engine runs inside WinPE, which has no `pwsh` |
+| Windows ADK + WinPE add-on | for DISM, `oscdimg` and the WinPE optional components |
+| powershell-yaml | every document HDT reads is YAML |
+| WDS | optional — only if you PXE boot rather than boot the ISO |
+
+MDT itself is **not** required and must not be installed for HDT's sake. A
+replacement that needs the thing it replaces is not a replacement.
+
+## What it does not do yet
+
+Named here rather than discovered on a bench:
+
+* no `JoinDomain` step — `rules.yaml` can set `HDTJoinDomain` and nothing reads
+  it yet;
+* no driver injection into the *applied OS* (the boot image gets its drivers);
+* no Windows Update pass, no sysprep-and-capture, no USMT.
+
+## The shape of a share
+
+```
+C:\HDTLab\Share\
+  workspace.yaml         the share's identity, and the boot image's settings
+  rules.yaml             which machine gets what
+  TaskSequences\         one folder per sequence: sequence.yaml, unattend.xml
+  OperatingSystems\      imported WIMs, each with an os.yaml
+  Applications\          imported installers, each with an app.yaml
+  Drivers\               one folder per driver group
+  Boot\                  the .wim and .iso this share builds
+  Control\               secrets and per-machine overrides
+  Logs\                  what the machines wrote back
+  Captures\
+  Scripts\
+  Modules\
+```

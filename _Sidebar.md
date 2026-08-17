@@ -1,0 +1,16 @@
+### Hephaestus
+
+* [Home](Home)
+* [Getting Started](Getting-Started)
+
+**Working with it**
+
+* [The Console](The-Console)
+* [Task Sequences](Task-Sequences)
+* [Rules](Rules)
+* [The Boot Image](The-Boot-Image)
+* [Certificates](Certificates)
+
+**When it goes wrong**
+
+* [Troubleshooting](Troubleshooting)
