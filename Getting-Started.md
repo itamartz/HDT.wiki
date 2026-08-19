@@ -23,14 +23,31 @@ the layout has moved between ADK releases.
 
 ## 2. Create the deployment share
 
+From the console — right-click **Deployment Shares**, then *New Deployment
+Share* — or from a prompt:
+
 ```powershell
 New-HDTWorkspace -Path 'C:\HDTLab\Share' -Id 'HDT-LAB' -Name 'Lab share' `
     -DeployRoot '\\HDT-HOST\HDTShare'
+
+# and publish it, which needs an elevated session
+New-HDTWorkspaceShare -Path 'C:\HDTLab\Share' -ShareName 'HDTShare$' `
+    -Account 'HDT-HOST\svc-hdt-deploy'
 ```
 
-That writes the folder tree, a commented `workspace.yaml` and a commented
-`rules.yaml`. Share the folder and give the deployment account **read** on
-everything except `Logs\` and `Captures\`.
+That writes the folder tree, a commented `workspace.yaml`, a commented
+`rules.yaml`, and the four sample wizard pages in `Scripts\UI\` — so the share
+can ask a technician for a computer name on its first deployment.
+
+`New-HDTWorkspaceShare` publishes the folder and answers with the deploy root
+that reaches it: `\\<server>\<share>$`, built from the machine's NAME rather
+than its address, because an address is a lease that moves and this value is
+baked into the boot image. The `$` keeps the share out of network browsing,
+which matters here — `Control\share-credential.json` is obfuscated, not
+encrypted.
+
+Give the deployment account **read** on everything except `Logs\` and
+`Captures\`; `-Account` grants that one account read and nobody else anything.
 
 `deployRoot` has three legal forms and the third is not decoration:
 
@@ -62,6 +79,12 @@ Import-HDTOperatingSystem -WorkspaceRoot 'C:\HDTLab\Share' -Id 'WIN11-LTSC' `
 ```
 
 Each import gets `OperatingSystems\<Id>\os.yaml` naming the WIM and its indexes.
+Omit `-Id` on `Get-HDTOperatingSystem` to see what a share already holds:
+
+```powershell
+Get-HDTOperatingSystem -WorkspaceRoot 'C:\HDTLab\Share' -FileSystem (New-HDTFileSystem) |
+    Select-Object Id, Name, Type
+```
 
 ## 5. Import applications (optional)
 
