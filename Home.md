@@ -17,6 +17,8 @@ is what the machine PXE boots into.
 * **[The Console](The-Console)** — the window, and what each part of it edits.
 * **[Task Sequences](Task-Sequences)** — templates, step types, conditions.
 * **[Rules](Rules)** — `rules.yaml`, the variables, and who wins.
+* **[Drivers](Drivers)** — the store, importing a vendor pack, selection
+  profiles, and turning one driver off.
 * **[The Boot Image](The-Boot-Image)** — components, drivers, the answer file,
   the time zone.
 * **[Certificates](Certificates)** — an internal CA and 802.1X, in WinPE and in

@@ -36,6 +36,9 @@ learn the automation surface by clicking, and you can paste it into a script.
 | New Application | right-click **Applications** | copies a source folder and writes `app.yaml` |
 | Depends On | right-click an application | which applications must install first |
 | Detection | right-click an application | how the engine knows it is already installed |
+| Import Drivers | right-click **Drivers** or a driver folder | expands a vendor pack into the store |
+| Driver properties | double-click a row in the driver grid | `Control\driver-state.yaml` — the Enable tick box |
+| Selection Profiles | right-click **Selection Profiles** | `Control\selection-profiles.yaml` — which folders a profile names |
 | Partition properties | a partition row in a DiskPartition step | that partition |
 | Build progress | **Update Boot Image** | nothing — it watches |
 
@@ -70,6 +73,9 @@ nothing to offer opens no menu at all**.
 | an operating system | Remove Operating System, Move to Folder |
 | Task Sequences | New Task Sequence, New Folder |
 | a task sequence | Remove Task Sequence, Move to Folder |
+| Drivers | New Folder, Import Drivers |
+| a driver folder | New Folder, Import Drivers, Delete Driver Folder |
+| Selection Profiles | Selection Profiles |
 | a folder | New Folder, Delete Folder |
 
 ## Shares are made, opened and closed here

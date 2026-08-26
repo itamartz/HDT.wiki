@@ -9,7 +9,7 @@ bootImage:
   architecture: amd64
   language: en-us
   scratchSpaceMB: 512
-  drivers: winpe-nic
+  drivers: boot-critical
   unattend: Unattend-PE.xml
   timeZone: Israel Standard Time
   rootCertificates:
@@ -57,10 +57,21 @@ which is why the window shows the running total.
 
 ## Drivers
 
-`drivers:` names a folder under `Drivers\` on the share — MDT's selection
-profile, by another name. These are the boot image's drivers: storage and
-network, so WinPE can see the disk and reach the share. The deployed OS's drivers
-are a different question.
+`drivers:` names a **selection profile** — a set of folders under `Drivers\` on
+the share, so one image can carry a Dell WinPE pack **and** an HP one, which a
+single folder name never could.
+
+A share written before profiles existed names a folder here instead, and still
+works: the profile is tried first and the value falls back to being read as a
+folder name. A value that is neither warns and injects nothing rather than taking
+the build down.
+
+These are the boot image's drivers: storage and network, so WinPE can see the
+disk and reach the share. The deployed OS's drivers are a different question, and
+not built yet.
+
+See **[Drivers](Drivers)** for the store, importing a pack, and turning one
+driver off.
 
 ## The answer file
 
