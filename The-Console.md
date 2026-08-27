@@ -76,7 +76,13 @@ nothing to offer opens no menu at all**.
 | Drivers | New Folder, Import Drivers |
 | a driver folder | New Folder, Import Drivers, Delete Driver Folder |
 | Selection Profiles | Selection Profiles |
+| a monitored run | Clear Run |
 | a folder | New Folder, Delete Folder |
+
+**Clear Run is on the run, never on the Monitoring node.** Clearing one row and
+clearing every run on the share are different actions, and an item that means
+whichever row the mouse happened to be over is not a delete this console
+offers.
 
 ## Shares are made, opened and closed here
 
@@ -129,3 +135,60 @@ application.
 key, a script — and then only the keys that kind takes. "No rule" is a choice on
 that list, not an empty box: an application with no detection installs every
 time, which is a decision somebody makes.
+
+## Monitoring
+
+MDT's Monitoring node, without its web service and without its SQL. The engine
+writes one small heartbeat per running deployment into `Logs\_active\` on the
+share; the console tails that directory on a timer, so a machine appears within
+seconds of starting and its row moves as it works. Nothing is installed for
+this, and nothing listens on a port.
+
+Every run carries a **Health**, and the states the engine can report are kept
+apart rather than flattened into "done":
+
+| Health | What it means |
+|---|---|
+| **Live** | running, and it spoke within the stale window |
+| **Rebooting** | waiting to restart, and it will carry on afterwards |
+| **Finished** | the sequence succeeded |
+| **Failed** | it did not — the row is drawn as an error, like everything else that is wrong |
+| **Stalled** | it claims to be working and has said nothing for 20 minutes |
+| **Unreadable** | the heartbeat parsed but carried no timestamp anybody can read |
+
+**A verdict is never aged; a claim always is.** Succeeded and Failed are final,
+so they never decay into Stalled — a completed heartbeat is not a heartbeat that
+stopped, and ageing one into a red row teaches a technician to ignore red.
+Running and Rebooting both *claim* something is still happening, so silence past
+the stale window means the claim is what went wrong. A machine that rebooted and
+never came back is exactly the failure this node exists for.
+
+**Last heartbeat is a time, not an age.** The age is already on the tree row;
+the field carries local wall-clock time, because that is what gets written into
+a ticket or lined up against a log.
+
+Nothing syncs a clock in WinPE, so a machine can report a moment hours ahead of
+the console. The **age** clamps to zero for that, deliberately — "in 8 hours"
+helps nobody decide whether a machine is alive — but the **time** is shown
+exactly as claimed. That disagreement with your own clock is the only thing on
+this screen that makes the skew visible, and it has cost an afternoon before now.
+
+### Clearing a run
+
+Nothing ever removed a heartbeat, so a share that had built fifty machines drew
+fifty rows with the live one somewhere among them. **Clear Run** takes one off.
+
+It is the one deletable thing on a share that breaks nothing: no task sequence
+reads a heartbeat, no boot image names one, no rule resolves from one. So the
+dialog does not borrow the "this cannot be undone" sentence the real removals
+carry — it says the deployment itself is unaffected, and that a run still in
+progress reappears when the engine writes its next step.
+
+```powershell
+Remove-HDTMonitorRun -Root 'C:\HDTLab\Share' -RunId 'run-20260827-191455'
+```
+
+A run id is a file name and nothing else. A separator, a `..`, a rooted path or
+a wildcard is refused rather than normalised; the composed path is re-checked
+against `Logs\_active` after normalisation; and one file is deleted — not
+recursively, by a path the command built itself.

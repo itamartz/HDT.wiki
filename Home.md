@@ -14,7 +14,8 @@ is what the machine PXE boots into.
 
 * **[Getting Started](Getting-Started)** — an empty folder to a deployed machine,
   in nine steps.
-* **[The Console](The-Console)** — the window, and what each part of it edits.
+* **[The Console](The-Console)** — the window, what each part of it edits, and
+  the **Monitoring** node that watches a deployment while it runs.
 * **[Task Sequences](Task-Sequences)** — templates, step types, conditions.
 * **[Rules](Rules)** — `rules.yaml`, the variables, and who wins.
 * **[Drivers](Drivers)** — the store, importing a vendor pack, selection
@@ -60,6 +61,8 @@ C:\HDTLab\Share\
   Boot\                  the .wim and .iso this share builds
   Control\               secrets and per-machine overrides
   Logs\                  what the machines wrote back
+    _active\             one heartbeat per running deployment - the console's
+                         Monitoring node tails this, and nothing else reads it
   Captures\
   Scripts\
   Modules\
