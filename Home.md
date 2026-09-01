@@ -49,8 +49,14 @@ replacement that needs the thing it replaces is not a replacement.
 
 Named here rather than discovered on a bench:
 
-* no `JoinDomain` step — `rules.yaml` can set `HDTJoinDomain` and nothing reads
-  it yet;
+* **domain join has never been tried against a real domain.** There is a
+  `JoinDomain` step and the shipped client sequence runs it, but there is no
+  domain controller in the lab this is built in, so every assertion about it is
+  made against a hand-written fake. The logic is tested; the wire is not. There
+  is also one thing to know before you rely on it — a password typed into the
+  wizard does **not** survive the restart into Windows, so an unattended join
+  needs `HDTDomainAdminPassword` set in the leg that runs the step. See
+  **[The Deployment Wizard](The-Deployment-Wizard)**;
 * no Windows Update pass, and no USMT;
 * **no standalone offline media** — `New-HDTMedia` is deferred, so a deployment
   comes from a share. `New-HDTBootIso` still builds a bootable WinPE ISO;

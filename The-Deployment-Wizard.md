@@ -387,10 +387,22 @@ Two things to know before you change a page:
 
 Named here rather than discovered on a bench:
 
-* **`HDTJoinDomain` is collected and nothing reads it.** The Computer details
-  page asks what the machine joins and writes the variable, and there is no
-  `JoinDomain` step for a sequence to run. The same caveat is on
-  **[Home](Home)**.
+* **The domain page now feeds a step, and there is one thing to know about it.**
+  All six variables the Computer details page collects are read by the
+  `JoinDomain` step, which the shipped client sequence runs in State Restore.
+  The catch is the password: a secret is redacted out of the checkpoint, and the
+  leg after the restart into Windows rehydrates its variables from that
+  checkpoint — so by the time the step runs, a password typed into the wizard
+  has become `(set, not shown)`. **The step refuses rather than trying it**, and
+  it is right to: one wrong-password attempt per machine would lock out the
+  account that joins every machine you own. An unattended domain join therefore
+  needs `HDTDomainAdminPassword` set in the leg that runs the step — a
+  `SetVariable` step in the same group is the way to do it today. The durable
+  answer is a secret store that survives a reboot, which is designed and not
+  built.
+* **Domain join has never been tried against a real domain controller.** There
+  is none in the lab HDT is built in, so the step is verified against a fake
+  only. The same caveat is on **[Home](Home)**.
 * **The seven-page shell has no end-to-end proof on real hardware.** The wizard
   E2E covers the **Welcome screen** on two boot images — the technician path and
   the unattended one — because the unattended default is the regression worth
