@@ -97,9 +97,11 @@ Publishing needs elevation. The page says so before anything is typed, rather
 than failing after the folder has been written — and **Create** still works
 without it, leaving you a share to publish yourself.
 
-A new share arrives with the four sample wizard pages in `Scripts\UI\`, so it
-can ask a technician for a computer name on its first deployment. A share with
-no `wizard.yaml` asks nothing and waits for nobody.
+A new share arrives with the **seven wizard pages** in `Scripts\UI\`, so it can
+ask a technician for a computer name on its first deployment. A share with no
+`wizard.yaml` asks nothing and waits for nobody — and an **existing** share is
+never written over, so a page added to HDT later does not reach it. See
+**[The Deployment Wizard](The-Deployment-Wizard)**.
 
 **Open Deployment Share** adds one that already exists — a folder with no
 `workspace.yaml` is refused by name, and so is one already open. **Close** takes

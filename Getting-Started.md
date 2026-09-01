@@ -36,8 +36,10 @@ New-HDTWorkspaceShare -Path 'D:\DeploymentShare' -ShareName 'DeploymentShare$' `
 ```
 
 That writes the folder tree, a commented `workspace.yaml`, a commented
-`rules.yaml`, and the four sample wizard pages in `Scripts\UI\` — so the share
-can ask a technician for a computer name on its first deployment.
+`rules.yaml`, and the **seven wizard pages** in `Scripts\UI\` — so the share
+can ask a technician for a computer name on its first deployment. See
+**[The Deployment Wizard](The-Deployment-Wizard)** for what each page asks and
+how to turn them off.
 
 `New-HDTWorkspaceShare` publishes the folder and answers with the deploy root
 that reaches it: `\\<server>\<share>$`, built from the machine's NAME rather
@@ -143,10 +145,16 @@ a PXE boot needs and verifies each by hash.
 
 ## 9. Watch it
 
-Nobody types anything. `startnet.cmd` runs the engine, which reads
-`bootstrap.json`, finds the share, resolves the rules, picks the sequence and
-runs it — writing to `Logs\` on the share as it goes. The console's monitoring
-view tails those logs.
+`startnet.cmd` runs the engine, which reads `bootstrap.json`, finds the share,
+resolves the rules, picks the sequence and runs it — writing to `Logs\` on the
+share as it goes. The console's monitoring view tails those logs.
+
+**A share this new asks.** `New-HDTWorkspace` seeded seven wizard pages into
+`Scripts\UI\`, so the machine stops and waits for a technician. To deploy with
+nobody present, set the answers **and the skips** in `rules.yaml` — the wizard's
+own Summary page hands you that block, ready to paste. A skip is what hides a
+page; supplying the value is not. See
+**[The Deployment Wizard](The-Deployment-Wizard)**.
 
 If the machine cannot reach the share it shows the Welcome screen instead of
 failing silently, and a static address typed there is applied and retried.
@@ -154,6 +162,8 @@ failing silently, and a static address typed there is applied and retried.
 ## What to read next
 
 * **[Rules](Rules)** — so a machine gets the right name, sequence and settings.
+* **[The Deployment Wizard](The-Deployment-Wizard)** — what the machine asks a
+  technician, and how to stop it asking.
 * **[Certificates](Certificates)** — if your network authenticates machines
   before it gives them an address.
 * **[Troubleshooting](Troubleshooting)** — when the answer is not on the screen.
