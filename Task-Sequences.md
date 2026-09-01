@@ -112,8 +112,10 @@ that needs to know something about the machine it is running on.
 
 ### In a step's own properties — `%Token%`
 
-Most step properties are expanded against the resolved variables just before the
-step runs, so a sequence names a thing once and the steps that need it read it:
+Every step property that carries text is expanded against the resolved variables
+just before the step runs — every step type, including `CommandLine` and
+`PowerShell` — so a sequence names a thing once and the steps that need it read
+it:
 
 ```yaml
 - name: Install Certificates
@@ -195,7 +197,7 @@ Three more things the step does for you:
 
 A script with no `param` block still runs; the arguments land in `$args`.
 
-### In a `CommandLine` step — the environment, not the variables
+### In a `CommandLine` step — `%Token%`, then the environment
 
 ```yaml
 - name: Install the agent
@@ -208,17 +210,19 @@ A script with no `param` block still runs; the arguments land in `$args`.
   timeoutMinutes: 30
 ```
 
-`file:` and `arguments:` start a process directly — there is no shell, and
-nothing is expanded. `command:` is different: it is run through `%ComSpec% /c`,
-so **cmd.exe** expands `%Token%` against the *process environment*.
-`%SystemRoot%` therefore works and `%HDTOSVolume%` does not, because HDT does
-not publish its deployment variables into the environment.
+`command:`, `file:`, `arguments:` and `workingDirectory:` are expanded against
+the deployment variables before the process starts, exactly as every other step
+type's properties are — so `command: echo %HDTOSVolume%` reaches the shell as
+`echo W:`, and `file: %HDTApplicationRoot%\setup.exe` starts the executable the
+rules resolved.
 
-> **Neither `CommandLine` nor `PowerShell` expands `%Token%` in its own
-> properties.** `command:`, `file:`, `arguments:`, `workingDirectory:` and
-> `script:` are read raw, unlike every other step type's properties. To give a
-> native command a deployment variable today, pass it from a `PowerShell` step
-> that reads `$Variable` and builds the command line itself.
+`file:` and `arguments:` then start a process **directly**: there is no shell, so
+nothing further happens to them. `command:` is different — it is run through
+`%ComSpec% /c`, which gives **cmd.exe** a second pass at whatever HDT left
+standing. That is how `%SystemRoot%` still works: it is not a deployment
+variable, so HDT passes it through untouched and the shell resolves it from the
+*process environment*. HDT does not publish its own variables into that
+environment, so the two passes never overlap.
 
 Exit codes are classified as data rather than guessed:
 
