@@ -160,7 +160,56 @@ treating the value as a folder name. A value that is neither warns and injects
 nothing; it never takes the build down.
 
 These are the **boot image's** drivers: storage and network, so WinPE can see the
-disk and reach the share. See [The Boot Image](The-Boot-Image).
+disk and reach the share. The deployed OS's are the `ApplyDrivers` step's job,
+above. See [The Boot Image](The-Boot-Image).
+
+## Drivers for the deployed OS
+
+The store serves both ends. The `ApplyDrivers` step stages the matched packages
+onto the applied volume, and the `ApplyUnattend` step's `DriverPaths` is what
+actually installs them, in Setup's offlineServicing pass.
+
+```yaml
+- name: Inject Drivers
+  type: ApplyDrivers
+  runIn: WinPE
+  group: 'Win11\%HDTMake%\%HDTModel%'
+  mode: all
+```
+
+| Property | Default | What it is |
+|---|---|---|
+| `group` | — | a folder under `Drivers\`, resolved per machine. Empty matches by hardware id instead |
+| `mode` | `all` | `all` stages every driver in the group; `matching` stages only what this machine reports hardware for |
+| `profile` | — | limits which folders the hardware-id match considers |
+| `target` | `%HDTOSVolume%` | the volume they are staged onto |
+
+**Quote it with single quotes.** A double-quoted YAML scalar reads `\%` as an
+escape sequence and `powershell-yaml` refuses the whole document — a sequence
+that will not load at all, over a pair of quotation marks.
+
+**The group is a path you wrote, not a shape HDT imposes** — any depth, any
+folder names. When it resolves, the folder goes in whole and nothing is ranked:
+that is Total Control, and a rule has already decided what this model gets.
+
+**When no group matches, the hardware ids decide.** The step asks the machine
+what it has, ranks the store against those ids and stages the best answers — the
+unrecognised model that would otherwise deploy with whatever the applied image
+had in the box. Specificity is not a score HDT computes: a device publishes its
+hardware ids most specific first, so the rank *is* the index at which a driver
+matched.
+
+**The packages are copied to the machine, not injected into the image.** Nothing
+calls `Add-WindowsDriver` on the applied OS any more: 82 drivers took eleven
+minutes that way, because each call commits the offline image.
+
+**The order is load-bearing.** `ApplyDrivers` goes after `ApplyImage` and
+**before** the answer file is written. The other way round, `DriverPaths` points
+at a folder that is still empty — and every step still reports Completed.
+
+**Nothing matching is not a failed deployment.** The step completes with zero
+staged, loudly: a machine needing an OEM network or storage driver may come up
+unable to see its network or its disk, and that warning is the only sign.
 
 ## The right-click
 
@@ -176,10 +225,6 @@ in the console can empty `Drivers\`.
 
 ## What is not built yet
 
-* **`ApplyDrivers`** — nothing injects drivers into the **deployed OS** yet. This
-  is boot-image only.
-* **PnP match fallback** — the hardware ids are read; what is missing is ranking
-  them for a machine that matches no folder.
 * **The class filter** — MDT's "network and mass storage only" tick box. `Class=`
   is read out of every `.inf` already, but no control is drawn for it, because
   there is no command behind it and the console may not do anything the cmdlets

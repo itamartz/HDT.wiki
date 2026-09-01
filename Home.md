@@ -18,8 +18,12 @@ is what the machine PXE boots into.
   the **Monitoring** node that watches a deployment while it runs.
 * **[Task Sequences](Task-Sequences)** — templates, step types, conditions.
 * **[Rules](Rules)** — `rules.yaml`, the variables, and who wins.
+* **[Applications](Applications)** — `app.yaml`, dependencies, and how the engine
+  knows something is already installed.
 * **[Drivers](Drivers)** — the store, importing a vendor pack, selection
   profiles, and turning one driver off.
+* **[Reference Images](Reference-Images)** — build, install, sysprep, capture,
+  and deploy the result.
 * **[The Boot Image](The-Boot-Image)** — components, drivers, the answer file,
   the time zone.
 * **[Certificates](Certificates)** — an internal CA and 802.1X, in WinPE and in
@@ -45,8 +49,12 @@ Named here rather than discovered on a bench:
 
 * no `JoinDomain` step — `rules.yaml` can set `HDTJoinDomain` and nothing reads
   it yet;
-* no driver injection into the *applied OS* (the boot image gets its drivers);
-* no Windows Update pass, no sysprep-and-capture, no USMT.
+* no Windows Update pass, and no USMT;
+* **no standalone offline media** — `New-HDTMedia` is deferred, so a deployment
+  comes from a share. `New-HDTBootIso` still builds a bootable WinPE ISO;
+* **PXE is not proven over the wire.** `Import-HDTBootImageToWds` and
+  `New-HDTPxePayload` ship and are tested, but nothing has yet booted a machine
+  across a real network.
 
 ## The shape of a share
 

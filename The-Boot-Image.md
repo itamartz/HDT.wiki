@@ -67,8 +67,8 @@ folder name. A value that is neither warns and injects nothing rather than takin
 the build down.
 
 These are the boot image's drivers: storage and network, so WinPE can see the
-disk and reach the share. The deployed OS's drivers are a different question, and
-not built yet.
+disk and reach the share. The deployed OS's drivers are a different question,
+answered by the `ApplyDrivers` step — see [Drivers](Drivers).
 
 See **[Drivers](Drivers)** for the store, importing a pack, and turning one
 driver off.
