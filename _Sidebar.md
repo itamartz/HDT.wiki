@@ -8,7 +8,9 @@
 * [The Console](The-Console)
 * [Task Sequences](Task-Sequences)
 * [Rules](Rules)
+* [Applications](Applications)
 * [Drivers](Drivers)
+* [Reference Images](Reference-Images)
 * [The Boot Image](The-Boot-Image)
 * [Certificates](Certificates)
 

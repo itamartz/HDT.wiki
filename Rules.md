@@ -34,6 +34,7 @@ rules:
 | `[LabSubnet]`, `[Default]` sections | `- name:` rules, each with an optional `when:` |
 | `Subsection=`, `%Model%` matching | `when: { HDTModel: "Latitude*", HDTIsLaptop: true }` — multi-key, wildcards, typed |
 | `UserExit=` | `setFrom: Scripts\Get-ComputerName.ps1` |
+| `#Left(...)#` and VBScript between hashes | the same hashes, six functions and no evaluator — see [Expressions](#expressions) |
 | `[Default]` at the end | the last rule, with no `when:` |
 | database rules | not built |
 
@@ -49,6 +50,49 @@ Priority semantics without a separate Priority line to keep in sync.
   is refused rather than ignored.
 * Values are scalars or lists. A nested mapping is not a condition language, and
   HDT deliberately has not got one.
+
+## Expressions
+
+A value may call a function between hashes, and the call is replaced by its
+result:
+
+```yaml
+set:
+  HDTComputerName: '#Left(PC-%HDTSerialNumber%, 15)#'
+```
+
+The hashes and the names are CustomSettings.ini's, so a line carried over from an
+existing deployment reads the same. Six functions, and no seventh:
+
+| | Takes | Does |
+|---|---|---|
+| `#Left(text, n)#` | 2 | the first *n* characters |
+| `#Right(text, n)#` | 2 | the last *n* |
+| `#Mid(text, start, n)#` | 3 | *n* characters from *start* |
+| `#UCase(text)#` | 1 | upper case |
+| `#LCase(text)#` | 1 | lower case |
+| `#Trim(text)#` | 1 | leading and trailing whitespace off |
+
+`Left` is the one that earns its place. **Windows Setup silently ignores a
+`ComputerName` longer than fifteen characters** and names the machine itself, and
+a serial number is routinely longer than that. HDT refuses such a name loudly,
+which is better — but refusing without offering a way to shorten one left an
+administrator writing a script to take a substring.
+
+**They run after `%Var%`**, so what `Left` receives is the expanded text and
+`#Left(PC-%HDTSerialNumber%, 15)#` does what somebody moving from
+CustomSettings.ini expects.
+
+**This is a closed set, not an evaluator.** MDT runs VBScript between those
+hashes; HDT runs six functions. A rules file is a document somebody is *handed* —
+by a colleague, by a vendor, in a support ticket — and one that can run arbitrary
+code can do anything the deployment account can. Real logic already has a home:
+`setFrom:` names a script.
+
+**Nothing is ever silently emptied.** An unknown function, the wrong number of
+arguments, a length that is not a number — each is a refusal naming what was
+written and what is available. A hash on its own is left alone, so `#3` in a bay
+number and a colour in a template pass through untouched.
 
 ## Variable names
 
