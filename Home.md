@@ -18,6 +18,8 @@ is what the machine PXE boots into.
   the **Monitoring** node that watches a deployment while it runs.
 * **[Task Sequences](Task-Sequences)** — templates, step types, conditions.
 * **[Rules](Rules)** — `rules.yaml`, the variables, and who wins.
+* **[The Deployment Wizard](The-Deployment-Wizard)** — the screens a technician
+  sees in WinPE, the variables they set, and how to turn them off.
 * **[Applications](Applications)** — `app.yaml`, dependencies, and how the engine
   knows something is already installed.
 * **[Drivers](Drivers)** — the store, importing a vendor pack, selection
@@ -73,5 +75,6 @@ D:\DeploymentShare\
                          Monitoring node tails this, and nothing else reads it
   Captures\
   Scripts\
+    UI\                       wizard.yaml and the pages this share asks with
   Modules\
 ```

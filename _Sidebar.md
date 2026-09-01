@@ -7,6 +7,7 @@
 
 * [The Console](The-Console)
 * [Task Sequences](Task-Sequences)
+* [The Deployment Wizard](The-Deployment-Wizard)
 * [Rules](Rules)
 * [Applications](Applications)
 * [Drivers](Drivers)
