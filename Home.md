@@ -59,7 +59,7 @@ Named here rather than discovered on a bench:
 ## The shape of a share
 
 ```
-C:\HDTLab\Share\
+D:\DeploymentShare\
   workspace.yaml         the share's identity, and the boot image's settings
   rules.yaml             which machine gets what
   TaskSequences\         one folder per sequence: sequence.yaml, unattend.xml

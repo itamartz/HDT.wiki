@@ -27,12 +27,12 @@ From the console — right-click **Deployment Shares**, then *New Deployment
 Share* — or from a prompt:
 
 ```powershell
-New-HDTWorkspace -Path 'C:\HDTLab\Share' -Id 'HDT-LAB' -Name 'Lab share' `
-    -DeployRoot '\\HDT-HOST\HDTShare'
+New-HDTWorkspace -Path 'D:\DeploymentShare' -Id 'CONTOSO' -Name 'Contoso deployment share' `
+    -DeployRoot '\\DEPLOY01\DeploymentShare'
 
 # and publish it, which needs an elevated session
-New-HDTWorkspaceShare -Path 'C:\HDTLab\Share' -ShareName 'HDTShare$' `
-    -Account 'HDT-HOST\svc-hdt-deploy'
+New-HDTWorkspaceShare -Path 'D:\DeploymentShare' -ShareName 'DeploymentShare$' `
+    -Account 'DEPLOY01\svc-hdt-deploy'
 ```
 
 That writes the folder tree, a commented `workspace.yaml`, a commented
@@ -54,13 +54,13 @@ Give the deployment account **read** on everything except `Logs\` and
 | Form | When |
 |---|---|
 | `\\server\HDTShare` | the ordinary case — reached over SMB |
-| `C:\HDTLab\Share` | correct on a build host, wrong inside a boot image |
+| `D:\DeploymentShare` | correct on a build host, wrong inside a boot image |
 | `\Share` | volume-relative, for standalone media whose drive letter cannot be known at build time |
 
 ## 3. Store the deployment account
 
 ```powershell
-Set-HDTShareCredential -WorkspaceRoot 'C:\HDTLab\Share' -Credential (Get-Credential)
+Set-HDTShareCredential -WorkspaceRoot 'D:\DeploymentShare' -Credential (Get-Credential)
 ```
 
 This writes `Control\share-credential.json`. It is **obfuscated, not encrypted**,
@@ -88,21 +88,21 @@ Each import gets `OperatingSystems\<Id>\os.yaml` naming the WIM and its indexes.
 Omit `-Id` on `Get-HDTOperatingSystem` to see what a share already holds:
 
 ```powershell
-Get-HDTOperatingSystem -WorkspaceRoot 'C:\HDTLab\Share' -FileSystem (New-HDTFileSystem) |
+Get-HDTOperatingSystem -WorkspaceRoot 'D:\DeploymentShare' -FileSystem (New-HDTFileSystem) |
     Select-Object Id, Name, Type
 ```
 
 ## 5. Import applications (optional)
 
 ```powershell
-Import-HDTApplication -WorkspaceRoot 'C:\HDTLab\Share' -Id '7ZIP' `
+Import-HDTApplication -WorkspaceRoot 'D:\DeploymentShare' -Id '7ZIP' `
     -SourcePath 'C:\Sources\7zip' -Install '7z.msi /qn'
 ```
 
 ## 6. Create a task sequence
 
 ```powershell
-New-HDTTaskSequence -Workspace 'C:\HDTLab\Share' -Id 'WIN11' -Name 'Windows 11' `
+New-HDTTaskSequence -Workspace 'D:\DeploymentShare' -Id 'WIN11' -Name 'Windows 11' `
     -Template client
 ```
 
@@ -119,7 +119,7 @@ administrator password.
 Open the console, or run it directly:
 
 ```powershell
-Update-HDTBootImage -WorkspaceRoot 'C:\HDTLab\Share'
+Update-HDTBootImage -WorkspaceRoot 'D:\DeploymentShare'
 ```
 
 One mount produces **two artifacts** — `Boot\HDTPE_x64.wim` and
@@ -135,7 +135,7 @@ Configure what goes in it first: see **[The Boot Image](The-Boot-Image)**.
 **By PXE**, if you run WDS:
 
 ```powershell
-Import-HDTBootImageToWds -Path 'C:\HDTLab\Share\Boot\HDTPE_x64.wim'
+Import-HDTBootImageToWds -Path 'D:\DeploymentShare\Boot\HDTPE_x64.wim'
 ```
 
 There is also `New-HDTPxePayload` for a plain TFTP root, which copies every file

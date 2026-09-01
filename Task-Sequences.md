@@ -4,7 +4,7 @@ A sequence is `TaskSequences\<Id>\sequence.yaml`: an ordered tree of groups and
 steps, with MDT's phases, in a file you can read.
 
 ```powershell
-New-HDTTaskSequence -Workspace 'C:\HDTLab\Share' -Id 'WIN11' -Name 'Windows 11' -Template client
+New-HDTTaskSequence -Workspace 'D:\DeploymentShare' -Id 'WIN11' -Name 'Windows 11' -Template client
 Get-HDTSequenceTemplate | Format-Table Id, Name, StepCount
 ```
 

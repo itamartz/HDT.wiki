@@ -1,8 +1,8 @@
 # The Console
 
 ```powershell
-Start-HDTConsole -Detach 'C:\HDTLab\Share'
-Start-HDTConsole -Detach 'C:\HDTLab\Share' '\\OTHER\HDTShare' -Theme Dark
+Start-HDTConsole -Detach 'D:\DeploymentShare'
+Start-HDTConsole -Detach 'D:\DeploymentShare' '\\DEPLOY02\DeploymentShare' -Theme Dark
 Start-HDTConsole -Detach          # the shares it was last closed on
 ```
 
@@ -185,7 +185,7 @@ carry — it says the deployment itself is unaffected, and that a run still in
 progress reappears when the engine writes its next step.
 
 ```powershell
-Remove-HDTMonitorRun -Root 'C:\HDTLab\Share' -RunId 'run-20260827-191455'
+Remove-HDTMonitorRun -Root 'D:\DeploymentShare' -RunId 'run-20260827-191455'
 ```
 
 A run id is a file name and nothing else. A separator, a `..`, a rooted path or

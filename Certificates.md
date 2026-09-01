@@ -14,15 +14,15 @@ broken deployment share.
 ## Naming them
 
 ```powershell
-$line = Get-Content -LiteralPath 'C:\HDTLab\Share\workspace.yaml'
+$line = Get-Content -LiteralPath 'D:\DeploymentShare\workspace.yaml'
 
 $line = Add-HDTBootImageCertificate -Line $line -Path 'Certs\contoso-root.cer'
 $line = Add-HDTBootImageCertificate -Line $line -Path 'Certs\contoso-issuing.cer'
 $line = Set-HDTBootImageClientCertificate -Line $line -Path 'Certs\winpe.pfx'
 
-Save-HDTWorkspaceDocument -Line $line -Path 'C:\HDTLab\Share\workspace.yaml'
+Save-HDTWorkspaceDocument -Line $line -Path 'D:\DeploymentShare\workspace.yaml'
 
-Set-HDTBootImageCertificatePassword -WorkspaceRoot 'C:\HDTLab\Share' `
+Set-HDTBootImageCertificatePassword -WorkspaceRoot 'D:\DeploymentShare' `
     -Password (Get-Credential -UserName certificate -Message 'The .pfx password').Password
 ```
 

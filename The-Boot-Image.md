@@ -27,8 +27,8 @@ bootImage:
 ## Building it
 
 ```powershell
-Update-HDTBootImage -WorkspaceRoot 'C:\HDTLab\Share'
-Update-HDTBootImage -WorkspaceRoot 'C:\HDTLab\Share' -SkipIso      # iterating on PXE
+Update-HDTBootImage -WorkspaceRoot 'D:\DeploymentShare'
+Update-HDTBootImage -WorkspaceRoot 'D:\DeploymentShare' -SkipIso      # iterating on PXE
 ```
 
 Seventeen steps, one mount, two artifacts. The ISO is built from **the exported
@@ -47,9 +47,9 @@ than hiding them — somebody looking for `WinPE-PowerShell` has to find it and 
 it is already there.
 
 ```powershell
-$line = Get-Content -LiteralPath 'C:\HDTLab\Share\workspace.yaml'
+$line = Get-Content -LiteralPath 'D:\DeploymentShare\workspace.yaml'
 $line = Add-HDTBootImageComponent -Line $line -Name 'WinPE-Dot3Svc'
-Save-HDTWorkspaceDocument -Line $line -Path 'C:\HDTLab\Share\workspace.yaml'
+Save-HDTWorkspaceDocument -Line $line -Path 'D:\DeploymentShare\workspace.yaml'
 ```
 
 Every tick is megabytes in a WIM transferred to every machine that PXE boots,
@@ -85,7 +85,7 @@ something a technician types and it is gone next boot; an image built with an
 answer file has the setting every time.
 
 ```powershell
-New-HDTBootImageUnattend -Workspace 'C:\HDTLab\Share'   # writes the shipped template
+New-HDTBootImageUnattend -Workspace 'D:\DeploymentShare'   # writes the shipped template
 $line = Set-HDTBootImageUnattend -Line $line -Path 'Unattend-PE.xml'
 ```
 

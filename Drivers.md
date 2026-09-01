@@ -5,9 +5,9 @@ MDT's Out-of-Box Drivers, kept: a folder tree under `Drivers\` on the share, a
 one profile.
 
 ```powershell
-New-HDTDriverFolder -Root 'C:\HDTLab\Share' -Path 'WinPE\Dell WinPE 11 x64'
-Import-HDTDriver    -Root 'C:\HDTLab\Share' -Path 'WinPE\Dell WinPE 11 x64' -Source 'D:\WinPE11.0-Drivers-A10-XCXDW.cab'
-Get-HDTDriver       -Root 'C:\HDTLab\Share' -Path 'WinPE\Dell WinPE 11 x64'
+New-HDTDriverFolder -Root 'D:\DeploymentShare' -Path 'WinPE\Dell WinPE 11 x64'
+Import-HDTDriver    -Root 'D:\DeploymentShare' -Path 'WinPE\Dell WinPE 11 x64' -Source 'E:\WinPE11.0-Drivers-A10-XCXDW.cab'
+Get-HDTDriver       -Root 'D:\DeploymentShare' -Path 'WinPE\Dell WinPE 11 x64'
 ```
 
 ## How to organise the folders
@@ -87,7 +87,7 @@ injection. That is the answer to one bad driver in a pack of ninety: you do not
 have to split the pack, and you do not lose it.
 
 ```powershell
-Set-HDTDriverState -Root 'C:\HDTLab\Share' -Path 'WinPE\Dell WinPE 11 x64\winpe\x64\network\e1d68x64.inf' -Enabled $false
+Set-HDTDriverState -Root 'D:\DeploymentShare' -Path 'WinPE\Dell WinPE 11 x64\winpe\x64\network\e1d68x64.inf' -Enabled $false
 ```
 
 `Control\driver-state.yaml` records **only the disabled ones**, and the document
