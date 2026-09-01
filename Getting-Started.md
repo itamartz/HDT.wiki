@@ -74,9 +74,15 @@ file is the one you commit.
 ## 4. Import an operating system
 
 ```powershell
-Import-HDTOperatingSystem -WorkspaceRoot 'C:\HDTLab\Share' -Id 'WIN11-LTSC' `
-    -SourcePath 'D:\'          # the mounted ISO, or an extracted source
+# -SourcePath takes a mounted ISO, an extracted source, or a single .wim
+Import-HDTOperatingSystem -WorkspaceRoot 'D:\DeploymentShare' -Id 'WIN11-LTSC' `
+    -SourcePath 'E:\' `
+    -ImageService (New-HDTImageService) -Clock (New-HDTClock)
 ```
+
+The image indexes are read out of the file itself and never typed by hand, which
+is why `-ImageService` is not optional. `-Copy` brings the source onto the share;
+without it the tree is registered where it stands.
 
 Each import gets `OperatingSystems\<Id>\os.yaml` naming the WIM and its indexes.
 Omit `-Id` on `Get-HDTOperatingSystem` to see what a share already holds:

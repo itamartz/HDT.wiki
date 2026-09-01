@@ -242,7 +242,8 @@ worse than no log.
 ## Checking one before you deploy it
 
 ```powershell
-Test-HDTTaskSequence -Workspace 'C:\HDTLab\Share' -Id 'WIN11'
+Test-HDTTaskSequence -Sequence (Import-HDTSequenceDocument `
+    -Path 'D:\DeploymentShare\TaskSequences\WIN11\sequence.yaml')
 ```
 
 It reads the document the way the engine does and reports what it cannot resolve

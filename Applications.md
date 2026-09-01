@@ -96,7 +96,9 @@ refuses a choice that would close a loop, naming it. A misspelled id typed into
 the YAML is not caught until a deployment runs.
 
 ```powershell
-Resolve-HDTApplicationOrder -WorkspaceRoot 'D:\DeploymentShare' -Selection 'Contoso-Suite-2.4.0'
+Resolve-HDTApplicationOrder `
+    -Application (Get-HDTApplication -WorkspaceRoot 'D:\DeploymentShare') `
+    -Id 'Contoso-Suite-2.4.0'
 ```
 
 ## Detection

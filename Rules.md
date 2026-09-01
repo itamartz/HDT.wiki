@@ -125,9 +125,12 @@ Five sources, highest first:
 Every value records **provenance** — which source and which rule set it — so
 "why is this machine called that" has an answer:
 
+The engine writes one `var.resolve` record per variable into the run's
+`HDT.jsonl`, carrying the source and the rule that set it. That is what the
+console's monitoring view and `ConvertTo-HDTReport` both read.
+
 ```powershell
 Get-HDTVariableMap | Format-Table HDTName, MdtName, Origin
-Export-HDTVariableProvenance -RunId <run> -WorkspaceRoot 'C:\HDTLab\Share'
 ```
 
 `Get-HDTVariableMap` is also the MDT translation table: `Model` → `HDTModel`,
@@ -143,5 +146,11 @@ Export-HDTVariableProvenance -RunId <run> -WorkspaceRoot 'C:\HDTLab\Share'
 `HDTIsUEFI` `HDTSecureBootEnabled` `HDTDeploymentType` `HDTDeploymentStart`
 
 ```powershell
-Get-HDTMachineFact | Format-Table -AutoSize      # what this machine reports, now
+Get-HDTMachineFact -CimProvider (New-HDTCimProvider) `
+    -RegistryService (New-HDTRegistryService) `
+    -EnvironmentProvider (New-HDTEnvironmentProvider)
 ```
+
+The three services are handed in rather than reached for. Engine code never
+touches hardware directly — which is what lets the whole of it run under test
+against hand-written fakes.

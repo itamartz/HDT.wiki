@@ -13,9 +13,12 @@ The share's copy is the record. `X:` is not — it is gone the moment the machin
 ends.
 
 ```powershell
-Get-HDTConsoleMonitor -Path 'C:\HDTLab\Share' -StaleMinute 45
-ConvertTo-HDTReport -JsonlPath 'C:\HDTLab\Share\Logs\<run>\HDT.jsonl' -Path .\run.html
+ConvertTo-HDTReport -JsonlPath 'D:\DeploymentShare\Logs\<run>\HDT.jsonl' -Path .\run.html
 ```
+
+Running deployments are a directory of their own: one small heartbeat per machine
+under `Logs\_active\`. The console's **Monitoring** node tails it; nothing else
+reads it, and nothing listens on a port.
 
 The console's monitoring view tails the same files and marks a run stale when
 nothing has been written for a while — which is what a machine that died mid-step
@@ -50,12 +53,13 @@ Conditions treat an unresolved variable as **false** and report the name. Read
 the log for the variable that was missing, then:
 
 ```powershell
-Test-HDTTaskSequence -Workspace 'C:\HDTLab\Share' -Id 'WIN11'
-Export-HDTVariableProvenance -RunId '<run>' -WorkspaceRoot 'C:\HDTLab\Share'
+Test-HDTTaskSequence -Sequence (Import-HDTSequenceDocument `
+    -Path 'D:\DeploymentShare\TaskSequences\WIN11\sequence.yaml')
 ```
 
-Provenance says which source set each value, which answers "why is this machine
-called that" without guessing.
+Then read the run's `var.resolve` records, which name the source and the rule
+that set each value. That answers "why is this machine called that" without
+guessing.
 
 ## The deployed machine has the wrong time zone
 
