@@ -61,6 +61,51 @@ Then read the run's `var.resolve` records, which name the source and the rule
 that set each value. That answers "why is this machine called that" without
 guessing.
 
+## The Sysprep step failed but sysprep itself returned 0
+
+That is the step doing its job. `sysprep /generalize` returns `0` having declined
+to generalise, and HDT fails the step because it reads `ImageState` back out of
+the registry instead of trusting the exit code.
+
+The reason is in `%SystemRoot%\system32\sysprep\panther\setupact.log`, which the
+failure message names. The common one is an Appx package registered for the
+installing user and not provisioned for all users:
+
+```
+SYSPRP Failed while deleting per user keys under
+  ...\Appx\AppxAllUserStore\: 0x800703fa
+```
+
+The fix is a pre-seal cleanup step, and you have to write it —
+[Reference Images](Reference-Images#the-pre-seal-cleanup-which-you-have-to-write).
+
+A machine left in that state cannot be recovered by logging into it: it runs
+`sysprep /respecialize` at next boot, fails, and stops accepting the
+Administrator's password. Rebuild it.
+
+## The reference machine booted Windows instead of WinPE
+
+`BootToWinPE action: arm` sets `bcdedit /bootsequence`, which is consumed by the
+boot it causes. If the machine came up in Windows, either the arm did not take —
+the step reads the entry back rather than trusting bcdedit's exit code, so check
+the log for that refusal — or something restarted the machine between the arm and
+the seal and spent the one-shot.
+
+If it reached OOBE, the image is no longer in the state it was sealed into and
+one of the three rearms is gone. Rebuild it, and check the sequence sets
+`HDTFinishAction: SHUTDOWN`.
+
+## The capture succeeded but the image will not boot
+
+Two candidates, and both are green runs.
+
+**The wrong source.** `CaptureImage` reads a volume root, not a folder containing
+an OS tree. Check `source:` resolved to the applied volume.
+
+**The wrong exclusion list.** A `configFile:` that names a file which is not
+there is refused outright — because DISM only *warns* about a missing config and
+then captures everything at exit 0.
+
 ## The deployed machine has the wrong time zone
 
 An unspecified `TimeZone` is derived from the locale, and the shipped answer file
