@@ -38,12 +38,16 @@ stopped inside.
 
 ## Step types
 
+Twenty, in roughly the order a deployment meets them. A step type's properties
+are listed on its row in the task sequence editor, with the default and a hint.
+
 | Type | What it does |
 |---|---|
 | `Gather` | re-reads the machine facts into the variables |
 | `Validate` | refuses to continue — disk size, memory, TPM, firmware, and more you can add |
 | `DiskPartition` | lays out the disk; the template ships a UEFI and a BIOS pair |
 | `ApplyImage` | applies the WIM |
+| `ApplyDrivers` | stages the matched driver packages onto the applied volume |
 | `ApplyUnattend` | stages `unattend.xml` where Setup consumes it |
 | `InstallCertificate` | carries the boot image's certificates into the applied OS |
 | `ConfigureBoot` | bcdboot, the recovery image, and the firmware boot order |
@@ -51,11 +55,34 @@ stopped inside.
 | `InstallApplications` | the application catalog, in dependency order |
 | `InstallRoles` | Windows features and roles |
 | `EnableBitLocker` | |
+| `Tattoo` | stamps the registry with what built this machine |
+| `Sysprep` | generalises a reference machine, and proves it generalised |
+| `BootToWinPE` | stages a WinPE locally and arms exactly one boot into it |
+| `CaptureImage` | reads the reference machine's volume into a WIM |
 | `SetVariable`, `PowerShell`, `CommandLine`, `NoOp` | the general-purpose four |
+
+The last three rows are the reference-image round trip; see
+**[Reference Images](Reference-Images)**.
 
 Step types are discovered **by name**: a function called `Invoke-HDT<Type>Step`
 is a step type, so a third-party one dropped into the share's `Modules\` folder
 is offered by the editor with no change to the engine.
+
+## Where a step runs
+
+`runIn:` says which leg of the deployment a step belongs to, and it is not
+cosmetic — a `Sysprep` step is meaningless in WinPE and a `CaptureImage` step is
+meaningless in the running OS it would be capturing.
+
+```yaml
+- name: Capture Image
+  type: CaptureImage
+  runIn: WinPE
+```
+
+`WinPE`, `FullOS` or `Any`, matched case-insensitively. A step with no `runIn:`
+inherits its group's, and a group with none is `Any` — it runs in whichever leg
+reaches it.
 
 ## Conditions
 
@@ -76,6 +103,141 @@ token does not silently become an empty string. A condition that collapsed to
 reported so the log says which one was missing.
 
 An absent condition is true, so a step with none always runs.
+
+## Reading a variable inside a step
+
+Three mechanisms, and they are not interchangeable. Which one applies depends
+entirely on the step type, so this is the section to read before writing a step
+that needs to know something about the machine it is running on.
+
+### In a step's own properties — `%Token%`
+
+Most step properties are expanded against the resolved variables just before the
+step runs, so a sequence names a thing once and the steps that need it read it:
+
+```yaml
+- name: Install Certificates
+  type: InstallCertificate
+  target: "%HDTOSVolume%"
+
+- name: Apply Windows Settings
+  type: ApplyUnattend
+  template: unattend.xml
+  target: "%HDTOSVolume%"
+```
+
+Expansion is **recursive** — a variable whose value itself holds a token is
+expanded too — and **cycle-safe**: `%A%` referring to `%B%` referring back to
+`%A%` is a configuration error naming the whole cycle, not a hang.
+
+**A token nobody set is left standing, not blanked.** `%HDTNoSuchThing%` reaches
+the step as those sixteen characters. That is deliberate and it is the same rule
+conditions follow: a token that silently became an empty string is how a machine
+ends up named `PC-`, or how a path becomes `W:\` and formats the wrong thing. A
+step that receives a literal `%HDTOSImage%` can say which variable was missing,
+by name.
+
+`%%` is a literal per cent sign, and a token must start with a letter or an
+underscore — so a batch file's `%1` and a "50% done" message pass through
+untouched.
+
+The value can also be run through one of MDT's `#Function(...)#` expressions
+before the step sees it; see [Rules](Rules#expressions).
+
+### In a `PowerShell` step — the `$Variable` dictionary
+
+```yaml
+- name: Set the corporate baseline
+  type: PowerShell
+  script: Scripts\Set-CorpBaseline.ps1
+  log: Baseline.log
+```
+
+The engine invokes the script as `& <script> -Variable $Variable`, so the script
+declares that parameter and indexes it by name:
+
+```powershell
+param([System.Collections.IDictionary] $Variable)
+
+$volume = $Variable['HDTOSVolume']
+$model  = $Variable['HDTModel']
+
+Write-Host "sealing $model on $volume"
+
+$Variable['HDTBaselineApplied'] = 'yes'
+```
+
+**It is the live dictionary, not a copy.** Two things follow, and both are the
+point:
+
+* a read sees everything the steps before it resolved or assigned — the rules,
+  the wizard, `Gather`, and any earlier `SetVariable`;
+* **an assignment into it changes the run**, so `HDTBaselineApplied` above is
+  readable by every step after this one, in a `%Token%` and in a condition.
+
+That is the supported way for a step to publish something the rest of the
+sequence needs. `SetVariable` says what you can write down; a script says what
+has to be worked out.
+
+Names are matched **case-insensitively**, as everywhere else in HDT, so
+`$Variable['hdtmodel']` and `$Variable['HDTModel']` are one variable.
+
+Three more things the step does for you:
+
+* **everything the script wrote is logged** — `Write-Host`, `Write-Verbose`,
+  `Write-Warning` and the error stream all land in `HDT.log`, `HDT.jsonl` and the
+  step's own log. Existing scripts that trace with `Write-Host` need no editing;
+* **the last object the script emitted becomes the step's result data**, so a
+  script can return something as well as assign;
+* **a script that threw is a failed step, not a failed run.** The exception is
+  caught and logged, and `continueOnError` and the retry policy then decide what
+  it means — which they could not do about an exception that flew past them.
+
+A script with no `param` block still runs; the arguments land in `$args`.
+
+### In a `CommandLine` step — the environment, not the variables
+
+```yaml
+- name: Install the agent
+  type: CommandLine
+  file: setup.exe
+  arguments: /q /norestart
+  workingDirectory: C:\Deploy\Applications
+  successCodes: [0, 1641]
+  rebootCodes: [3010]
+  timeoutMinutes: 30
+```
+
+`file:` and `arguments:` start a process directly — there is no shell, and
+nothing is expanded. `command:` is different: it is run through `%ComSpec% /c`,
+so **cmd.exe** expands `%Token%` against the *process environment*.
+`%SystemRoot%` therefore works and `%HDTOSVolume%` does not, because HDT does
+not publish its deployment variables into the environment.
+
+> **Neither `CommandLine` nor `PowerShell` expands `%Token%` in its own
+> properties.** `command:`, `file:`, `arguments:`, `workingDirectory:` and
+> `script:` are read raw, unlike every other step type's properties. To give a
+> native command a deployment variable today, pass it from a `PowerShell` step
+> that reads `$Variable` and builds the command line itself.
+
+Exit codes are classified as data rather than guessed:
+
+| Code is in | Result |
+|---|---|
+| `rebootCodes` (default `3010`) | RebootRequested |
+| `successCodes` (default `0`) | Completed |
+| anything else | Failed, naming the code |
+
+`rebootCodes` wins a tie. An installer that reports `3010` and is also listed as
+successful is a real configuration, and calling it success would drop the restart
+the installer asked for.
+
+A timeout is a **failure**, not a success with no output: the process is killed
+and the step says so.
+
+The full command line is logged at **Debug** only. Arguments routinely carry
+licence keys and credentials, and a log that leaked them by default would be
+worse than no log.
 
 ## Checking one before you deploy it
 
